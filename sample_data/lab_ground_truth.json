@@ -1,0 +1,12 @@
+{
+  "lab-s4-ad-acl-dcsync": {
+    "exploitable_in_baseline": true,
+    "closed_after_remediation": true,
+    "notes": "S4: contractor01 -GenericAll-> svc-backup -DCSync-> pathproof.lab. Remediation under test tonight: remove contractor01's GenericAll on svc-backup (dsacls ... /R contractor01). Expected CLOSED in the remediated graph."
+  },
+  "lab-s2-hybrid-helpdesk": {
+    "exploitable_in_baseline": true,
+    "closed_after_remediation": false,
+    "notes": "S2: helpdesk01 -MemberOf-> Helpdesk-Team -ForceChangePassword-> farid(AD) -SyncedTo-> farid(cloud) -HasRole-> User Administrator. NOT remediated in tonight's run (only S4 was fixed), so it is expected to stay OPEN - this shows PathProof correctly tells a fixed path from an unfixed one. Change this to true once S2 is also remediated."
+  }
+}

@@ -30,7 +30,7 @@ from pathlib import Path
 from .drift import detect_drift, load_approved, load_logs
 from .graph_loader import GraphLoadError, load_snapshot
 from .report import GroundTruthEntry, build_report
-from .scenarios import ALL_SCENARIOS
+from .scenarios import ALL_SCENARIOS, LAB_SCENARIOS
 
 
 def _load_ground_truth(path: str | None) -> dict[str, GroundTruthEntry]:
@@ -58,8 +58,9 @@ def cmd_diff(args: argparse.Namespace) -> int:
 
     ground_truth = _load_ground_truth(args.ground_truth)
 
+    scenarios = LAB_SCENARIOS if getattr(args, "lab", False) else ALL_SCENARIOS
     report = build_report(
-        scenarios=ALL_SCENARIOS,
+        scenarios=scenarios,
         baseline=baseline,
         remediated=remediated,
         ground_truth=ground_truth,
@@ -138,6 +139,11 @@ def main(argv: list[str] | None = None) -> int:
     diff_parser.add_argument("--ground-truth", help="Path to ground-truth JSON (optional)")
     diff_parser.add_argument("--out", help="Write Markdown report here (default: stdout)")
     diff_parser.add_argument("--json", help="Also write a JSON report here")
+    diff_parser.add_argument(
+        "--lab",
+        action="store_true",
+        help="Use the real-lab scenarios (LAB_SCENARIOS, keyed to the built lab's real SIDs) instead of the sample scenarios",
+    )
     diff_parser.add_argument(
         "--live",
         action="store_true",

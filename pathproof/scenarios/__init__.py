@@ -11,6 +11,7 @@ from .ad_acl_abuse import AdAclAbuseScenario
 from .attribute_escalation import AttributeEscalationScenario
 from .entra_connect_sync import EntraConnectSyncScenario
 from .hard_soft_match import HardSoftMatchScenario
+from .lab import LAB_SCENARIOS
 
 ALL_SCENARIOS = [
     EntraConnectSyncScenario(),
@@ -19,4 +20,4 @@ ALL_SCENARIOS = [
     AdAclAbuseScenario(),
 ]
 
-__all__ = ["ALL_SCENARIOS"]
+__all__ = ["ALL_SCENARIOS", "LAB_SCENARIOS"]
