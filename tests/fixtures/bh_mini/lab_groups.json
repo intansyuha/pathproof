@@ -1,0 +1,4 @@
+{"meta": {"type": "groups", "count": 1, "version": 6}, "data": [
+ {"ObjectIdentifier": "S-1-5-21-1-1113", "Properties": {"name": "HELPDESK-TEAM@LAB.LOCAL"},
+  "Members": [{"ObjectIdentifier": "S-1-5-21-1-1110", "ObjectType": "User"}], "Aces": []}
+]}

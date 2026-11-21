@@ -1,0 +1,8 @@
+{"meta": {"type": "users", "count": 3, "version": 6}, "data": [
+ {"ObjectIdentifier": "S-1-5-21-1-1108", "Properties": {"name": "CONTRACTOR01@LAB.LOCAL", "enabled": true}, "Aces": []},
+ {"ObjectIdentifier": "S-1-5-21-1-1111", "Properties": {"name": "SVC-BACKUP@LAB.LOCAL", "enabled": true},
+  "Aces": [{"RightName": "GenericAll", "IsInherited": false, "PrincipalSID": "S-1-5-21-1-1108", "PrincipalType": "User"}]},
+ {"ObjectIdentifier": "S-1-5-21-1-1106", "Properties": {"name": "FARID@LAB.LOCAL", "enabled": true},
+  "Aces": [{"RightName": "ForceChangePassword", "IsInherited": true, "PrincipalSID": "S-1-5-21-1-1113", "PrincipalType": "Group"}]},
+ {"ObjectIdentifier": "S-1-5-21-1-1110", "Properties": {"name": "HELPDESK01@LAB.LOCAL", "enabled": true}, "Aces": []}
+]}

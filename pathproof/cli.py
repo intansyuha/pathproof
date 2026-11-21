@@ -110,6 +110,24 @@ def cmd_drift(args: argparse.Namespace) -> int:
     return 2 if report.suspicious else 0
 
 
+def cmd_import(args: argparse.Namespace) -> int:
+    from .bh_adapter import build_snapshot
+
+    try:
+        snap = build_snapshot(
+            bloodhound=args.bloodhound,
+            azurehound=args.azurehound,
+            label=args.label,
+            taken_at=args.taken_at,
+        )
+    except (ValueError, OSError, KeyError, json.JSONDecodeError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    Path(args.out).write_text(json.dumps(snap, indent=1), encoding="utf-8")
+    print(f"wrote {args.out}: {len(snap['nodes'])} nodes, {len(snap['edges'])} edges")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="pathproof")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -137,6 +155,16 @@ def main(argv: list[str] | None = None) -> int:
     drift_parser.add_argument("--out", help="Write Markdown report here (default: stdout)")
     drift_parser.add_argument("--json", help="Also write a JSON report here")
     drift_parser.set_defaults(func=cmd_drift)
+
+    import_parser = sub.add_parser(
+        "import", help="Convert BloodHound CE zip and/or AzureHound JSON into a PathProof graph JSON"
+    )
+    import_parser.add_argument("--bloodhound", help="bloodhound-ce-python / SharpHound zip (or unzipped folder)")
+    import_parser.add_argument("--azurehound", help="AzureHound output JSON")
+    import_parser.add_argument("--label", default="snapshot", help='e.g. "golden" or "current"')
+    import_parser.add_argument("--taken-at", help="ISO time of collection (default: now)")
+    import_parser.add_argument("--out", required=True, help="Where to write the PathProof graph JSON")
+    import_parser.set_defaults(func=cmd_import)
 
     args = parser.parse_args(argv)
     return args.func(args)

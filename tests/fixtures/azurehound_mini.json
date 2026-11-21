@@ -1,0 +1,10 @@
+{"meta": {"type": "azure", "version": 5}, "data": [
+ {"kind": "AZTenant", "data": {"tenantId": "T1", "displayName": "LAB TENANT"}},
+ {"kind": "AZUser", "data": {"id": "U-FARID", "userPrincipalName": "farid@lab.onmicrosoft.com", "onPremisesSecurityIdentifier": "S-1-5-21-1-1106", "onPremisesSyncEnabled": true}},
+ {"kind": "AZRole", "data": {"id": "R-USERADMIN", "displayName": "USER ADMINISTRATOR"}},
+ {"kind": "AZRole", "data": {"id": "R-GA", "displayName": "GLOBAL ADMINISTRATOR"}},
+ {"kind": "AZRoleAssignment", "data": {"roleDefinitionId": "R-USERADMIN", "roleAssignments": [{"principalId": "U-FARID", "roleDefinitionId": "R-USERADMIN"}]}},
+ {"kind": "AZRoleAssignment", "data": {"roleDefinitionId": "R-GA", "roleAssignments": null}},
+ {"kind": "AZApp", "data": {"id": "APP-OBJ", "appId": "APP-ID", "displayName": "HR-PORTAL", "passwordCredentials": [{"keyId": "k1"}]}},
+ {"kind": "AZAppOwner", "data": {"appId": "APP-ID", "owners": [{"owner": {"id": "U-FARID"}}]}}
+]}
