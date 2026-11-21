@@ -1,0 +1,49 @@
+{
+  "generated_at": "2026-10-25T19:12:25.222519+00:00",
+  "baseline_label": "baseline",
+  "remediated_label": "remediated",
+  "closure_rate": 0.75,
+  "accuracy_vs_ground_truth": 1.0,
+  "scenarios": [
+    {
+      "scenario_id": "scenario-1-entra-connect-sync",
+      "name": "Entra Connect Sync account compromise",
+      "baseline_status": "open",
+      "remediated_status": "closed",
+      "closed": true,
+      "correctly_identified": true,
+      "baseline_evidence": "Path found in graph (live validation skipped; run with --live once lab is connected).",
+      "remediated_evidence": "No matching path found in graph."
+    },
+    {
+      "scenario_id": "scenario-2-attribute-escalation",
+      "name": "Attribute-based cloud escalation",
+      "baseline_status": "open",
+      "remediated_status": "closed",
+      "closed": true,
+      "correctly_identified": true,
+      "baseline_evidence": "Path found in graph (live validation skipped; run with --live once lab is connected).",
+      "remediated_evidence": "No matching path found in graph."
+    },
+    {
+      "scenario_id": "scenario-3-hard-soft-match",
+      "name": "Hard/soft-match identity takeover",
+      "baseline_status": "open",
+      "remediated_status": "open",
+      "closed": false,
+      "correctly_identified": true,
+      "baseline_evidence": "Path found in graph (live validation skipped; run with --live once lab is connected).",
+      "remediated_evidence": "Path found in graph (live validation skipped; run with --live once lab is connected)."
+    },
+    {
+      "scenario_id": "scenario-4-ad-acl-abuse",
+      "name": "AD ACL abuse to Domain Admin",
+      "baseline_status": "open",
+      "remediated_status": "closed",
+      "closed": true,
+      "correctly_identified": true,
+      "baseline_evidence": "Path found in graph (live validation skipped; run with --live once lab is connected).",
+      "remediated_evidence": "No matching path found in graph."
+    }
+  ]
+}

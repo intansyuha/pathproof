@@ -1,0 +1,38 @@
+{
+  "label": "remediated",
+  "taken_at": "2026-11-10T09:00:00+00:00",
+  "nodes": [
+    {"id": "s1-attacker", "kind": "ADUser", "name": "compromised-helpdesk@lab.local"},
+    {"id": "s1-syncsvc-onprem", "kind": "SyncAccount", "name": "MSOL_abcdef123456"},
+    {"id": "s1-syncsvc-cloud", "kind": "SyncAccount", "name": "Sync_abcdef123456@pathprooflab.onmicrosoft.com"},
+    {"id": "s1-ga-role", "kind": "EntraRole", "name": "Global Administrator"},
+
+    {"id": "s2-lowpriv-user", "kind": "ADUser", "name": "jdoe@lab.local"},
+    {"id": "s2-lowpriv-cloud-user", "kind": "EntraUser", "name": "jdoe@pathprooflab.onmicrosoft.com"},
+    {"id": "s2-sensitive-group", "kind": "EntraGroup", "name": "Finance-Admins (dynamic)"},
+
+    {"id": "s3-onprem-forged", "kind": "ADUser", "name": "forged-match@lab.local"},
+    {"id": "s3-cloud-admin", "kind": "EntraUser", "name": "cloud-only-admin@pathprooflab.onmicrosoft.com"},
+
+    {"id": "s4-attacker", "kind": "ADUser", "name": "contractor-acct@lab.local"},
+    {"id": "s4-intermediate", "kind": "ADUser", "name": "svc-backup@lab.local"},
+    {"id": "s4-domain-admins", "kind": "ADGroup", "name": "Domain Admins"},
+
+    {"id": "s2-legit-user", "kind": "ADUser", "name": "regular-user@lab.local"},
+    {"id": "s2-legit-cloud-user", "kind": "EntraUser", "name": "regular-user@pathprooflab.onmicrosoft.com"},
+    {"id": "s2-regular-group", "kind": "EntraGroup", "name": "All-Staff (dynamic)"}
+  ],
+  "edges": [
+    {"source": "s1-attacker", "target": "s1-syncsvc-onprem", "edge_type": "HasCredentialAccessTo"},
+    {"source": "s1-syncsvc-onprem", "target": "s1-syncsvc-cloud", "edge_type": "SyncedTo"},
+
+    {"source": "s2-lowpriv-user", "target": "s2-lowpriv-cloud-user", "edge_type": "SyncedTo"},
+
+    {"source": "s3-onprem-forged", "target": "s3-cloud-admin", "edge_type": "HardMatchTakeover"},
+
+    {"source": "s4-attacker", "target": "s4-intermediate", "edge_type": "GenericAll"},
+
+    {"source": "s2-legit-user", "target": "s2-legit-cloud-user", "edge_type": "SyncedTo"},
+    {"source": "s2-legit-cloud-user", "target": "s2-regular-group", "edge_type": "MemberOfDynamic"}
+  ]
+}

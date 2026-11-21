@@ -1,0 +1,45 @@
+[
+  {
+    "source": "windows",
+    "event_id": 4720,
+    "time": "2026-11-20T10:02:00+08:00",
+    "actor": "itadmin@lab.local",
+    "target": "newhire01@lab.local",
+    "details": "A user account was created (approved onboarding)"
+  },
+  {
+    "source": "windows",
+    "event_id": 4728,
+    "time": "2026-11-20T10:03:00+08:00",
+    "actor": "itadmin@lab.local",
+    "target": "newhire01@lab.local",
+    "details": "Member added to security-enabled global group",
+    "object": "All-Staff"
+  },
+  {
+    "source": "windows",
+    "event_id": 4728,
+    "time": "2026-11-21T01:14:00+08:00",
+    "actor": "helpdesk01@lab.local",
+    "target": "helpdesk01@lab.local",
+    "details": "Member added to security-enabled global group (FAKE sample event)",
+    "object": "Server-Admins"
+  },
+  {
+    "source": "windows",
+    "event_id": 5136,
+    "time": "2026-11-21T01:20:00+08:00",
+    "actor": "helpdesk01@lab.local",
+    "target": "lab.local",
+    "details": "Directory object modified: replication rights granted on domain (FAKE sample event)"
+  },
+  {
+    "source": "entra",
+    "operation": "Add member to role",
+    "time": "2026-11-21T01:31:00+08:00",
+    "actor": "helpdesk01@pathprooflab.onmicrosoft.com",
+    "target": "helpdesk01@pathprooflab.onmicrosoft.com",
+    "details": "Role assignment (FAKE sample event)",
+    "object": "Privileged Role Administrator"
+  }
+]

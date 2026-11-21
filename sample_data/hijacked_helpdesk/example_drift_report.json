@@ -1,0 +1,105 @@
+{
+  "golden": "golden (clean lab, 2026-11-20)",
+  "current": "current (after helpdesk01 was hijacked, 2026-11-21)",
+  "logs_loaded": 5,
+  "summary": {
+    "EXPECTED": 2,
+    "UNEXPLAINED": 1,
+    "CORROBORATED": 3
+  },
+  "findings": [
+    {
+      "kind": "node",
+      "change": "new ADUser newhire01@lab.local",
+      "verdict": "EXPECTED",
+      "approval": {
+        "id": "h-newhire",
+        "ticket": "CHG-1021",
+        "reason": "New staff onboarding"
+      },
+      "evidence": [
+        "windows event 4720 at 2026-11-20T10:02:00+08:00: itadmin@lab.local -> newhire01@lab.local"
+      ]
+    },
+    {
+      "kind": "edge",
+      "change": "helpdesk01@lab.local -[GetChangesAll]-> lab.local",
+      "verdict": "CORROBORATED",
+      "approval": null,
+      "evidence": [
+        "windows event 5136 at 2026-11-21T01:20:00+08:00: helpdesk01@lab.local -> lab.local"
+      ]
+    },
+    {
+      "kind": "edge",
+      "change": "helpdesk01@lab.local -[MemberOf]-> Server-Admins",
+      "verdict": "CORROBORATED",
+      "approval": null,
+      "evidence": [
+        "windows event 4728 at 2026-11-21T01:14:00+08:00: helpdesk01@lab.local -> helpdesk01@lab.local (Server-Admins)"
+      ]
+    },
+    {
+      "kind": "edge",
+      "change": "helpdesk01@pathprooflab.onmicrosoft.com -[AddSecret]-> HR-Portal",
+      "verdict": "UNEXPLAINED",
+      "approval": null,
+      "evidence": []
+    },
+    {
+      "kind": "edge",
+      "change": "helpdesk01@pathprooflab.onmicrosoft.com -[HasRole]-> Privileged Role Administrator",
+      "verdict": "CORROBORATED",
+      "approval": null,
+      "evidence": [
+        "entra \"Add member to role\" at 2026-11-21T01:31:00+08:00: helpdesk01@pathprooflab.onmicrosoft.com -> helpdesk01@pathprooflab.onmicrosoft.com (Privileged Role Administrator)"
+      ]
+    },
+    {
+      "kind": "edge",
+      "change": "newhire01@lab.local -[MemberOf]-> All-Staff",
+      "verdict": "EXPECTED",
+      "approval": {
+        "source": "h-newhire",
+        "target": "h-allstaff",
+        "edge_type": "MemberOf",
+        "ticket": "CHG-1021",
+        "reason": "New staff onboarding"
+      },
+      "evidence": [
+        "windows event 4728 at 2026-11-20T10:03:00+08:00: itadmin@lab.local -> newhire01@lab.local (All-Staff)"
+      ]
+    }
+  ],
+  "new_tier0_reach": [
+    {
+      "principal": "helpdesk01@lab.local",
+      "target": "lab.local",
+      "path": [
+        "helpdesk01@lab.local",
+        "lab.local"
+      ],
+      "verdict": "CORROBORATED"
+    },
+    {
+      "principal": "helpdesk01@lab.local",
+      "target": "Privileged Role Administrator",
+      "path": [
+        "helpdesk01@lab.local",
+        "helpdesk01@pathprooflab.onmicrosoft.com",
+        "Privileged Role Administrator"
+      ],
+      "verdict": "CORROBORATED"
+    },
+    {
+      "principal": "helpdesk01@pathprooflab.onmicrosoft.com",
+      "target": "Privileged Role Administrator",
+      "path": [
+        "helpdesk01@pathprooflab.onmicrosoft.com",
+        "Privileged Role Administrator"
+      ],
+      "verdict": "CORROBORATED"
+    }
+  ],
+  "removed_edges": []
+}

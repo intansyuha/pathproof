@@ -1,0 +1,32 @@
+{
+  "label": "current (after helpdesk01 was hijacked, 2026-11-21)",
+  "taken_at": "2026-11-21T09:00:00+00:00",
+  "nodes": [
+    {"id": "h-helpdesk", "kind": "ADUser", "name": "helpdesk01@lab.local"},
+    {"id": "h-helpdesk-cloud", "kind": "EntraUser", "name": "helpdesk01@pathprooflab.onmicrosoft.com"},
+    {"id": "h-helpdesk-group", "kind": "ADGroup", "name": "Helpdesk"},
+    {"id": "h-staff", "kind": "ADUser", "name": "aisyah@lab.local"},
+    {"id": "h-allstaff", "kind": "ADGroup", "name": "All-Staff"},
+    {"id": "h-server-admins", "kind": "ADGroup", "name": "Server-Admins"},
+    {"id": "h-domain", "kind": "ADDomain", "name": "lab.local", "properties": {"tier0": true}},
+    {"id": "h-domain-admins", "kind": "ADGroup", "name": "Domain Admins"},
+    {"id": "h-pra-role", "kind": "EntraRole", "name": "Privileged Role Administrator"},
+    {"id": "h-ga-role", "kind": "EntraRole", "name": "Global Administrator"},
+    {"id": "h-hr-app", "kind": "EntraApp", "name": "HR-Portal"},
+    {"id": "h-newhire", "kind": "ADUser", "name": "newhire01@lab.local"}
+  ],
+  "edges": [
+    {"source": "h-helpdesk", "target": "h-helpdesk-group", "edge_type": "MemberOf"},
+    {"source": "h-helpdesk", "target": "h-helpdesk-cloud", "edge_type": "SyncedTo"},
+    {"source": "h-helpdesk-group", "target": "h-staff", "edge_type": "ForceChangePassword"},
+    {"source": "h-staff", "target": "h-allstaff", "edge_type": "MemberOf"},
+    {"source": "h-domain-admins", "target": "h-domain", "edge_type": "GenericAll"},
+
+    {"source": "h-newhire", "target": "h-allstaff", "edge_type": "MemberOf"},
+
+    {"source": "h-helpdesk", "target": "h-server-admins", "edge_type": "MemberOf"},
+    {"source": "h-helpdesk", "target": "h-domain", "edge_type": "GetChangesAll"},
+    {"source": "h-helpdesk-cloud", "target": "h-pra-role", "edge_type": "HasRole"},
+    {"source": "h-helpdesk-cloud", "target": "h-hr-app", "edge_type": "AddSecret"}
+  ]
+}

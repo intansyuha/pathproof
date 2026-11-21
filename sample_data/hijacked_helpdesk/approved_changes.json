@@ -1,0 +1,9 @@
+{
+  "approved_nodes": [
+    {"id": "h-newhire", "ticket": "CHG-1021", "reason": "New staff onboarding"}
+  ],
+  "approved_edges": [
+    {"source": "h-newhire", "target": "h-allstaff", "edge_type": "MemberOf",
+     "ticket": "CHG-1021", "reason": "New staff onboarding"}
+  ]
+}
