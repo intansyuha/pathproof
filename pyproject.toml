@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pathproof"
+version = "0.1.0"
+description = "Attack-path closure validator for hybrid Active Directory / Entra ID (Zero Trust remediation verification)"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Nur Intan Syuhadah binti Mohammad Mohsan" }]
+keywords = ["active-directory", "entra-id", "bloodhound", "attack-path", "zero-trust"]
+dependencies = [
+    "networkx>=3.2",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+pathproof = "pathproof.cli:main"
+
+[tool.setuptools]
+packages = ["pathproof", "pathproof.scenarios"]
