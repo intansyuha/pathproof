@@ -31,6 +31,7 @@ from .drift import detect_drift, load_approved, load_logs
 from .graph_loader import GraphLoadError, load_snapshot
 from .report import GroundTruthEntry, build_report
 from .scenarios import ALL_SCENARIOS, LAB_SCENARIOS
+from . import pretty
 
 
 def _load_ground_truth(path: str | None) -> dict[str, GroundTruthEntry]:
@@ -67,16 +68,22 @@ def cmd_diff(args: argparse.Namespace) -> int:
         run_live=args.live,
     )
 
-    markdown = report.to_markdown()
-    if args.out:
-        Path(args.out).write_text(markdown, encoding="utf-8")
-        print(f"wrote {args.out}")
-    else:
-        print(markdown)
+    if getattr(args, "no_color", False):
+        pretty.set_color(False)
 
+    if args.out:
+        Path(args.out).write_text(report.to_markdown(), encoding="utf-8")
     if args.json:
         Path(args.json).write_text(json.dumps(report.to_dict(), indent=2), encoding="utf-8")
-        print(f"wrote {args.json}")
+
+    if args.out or sys.stdout.isatty():
+        print(pretty.render_diff(report))
+        if args.out:
+            print(pretty.dim(f"  markdown report → {args.out}"))
+        if args.json:
+            print(pretty.dim(f"  json report → {args.json}"))
+    else:
+        print(report.to_markdown())
 
     return 0
 
@@ -96,16 +103,22 @@ def cmd_drift(args: argparse.Namespace) -> int:
         logs=load_logs(args.logs),
     )
 
-    markdown = report.to_markdown()
-    if args.out:
-        Path(args.out).write_text(markdown, encoding="utf-8")
-        print(f"wrote {args.out}")
-    else:
-        print(markdown)
+    if getattr(args, "no_color", False):
+        pretty.set_color(False)
 
+    if args.out:
+        Path(args.out).write_text(report.to_markdown(), encoding="utf-8")
     if args.json:
         Path(args.json).write_text(json.dumps(report.to_dict(), indent=2), encoding="utf-8")
-        print(f"wrote {args.json}")
+
+    if args.out or sys.stdout.isatty():
+        print(pretty.render_drift(report))
+        if args.out:
+            print(pretty.dim(f"  markdown report → {args.out}"))
+        if args.json:
+            print(pretty.dim(f"  json report → {args.json}"))
+    else:
+        print(report.to_markdown())
 
     # exit code 2 = unexplained drift found, so scripts/schedulers can alert on it
     return 2 if report.suspicious else 0
@@ -139,6 +152,7 @@ def main(argv: list[str] | None = None) -> int:
     diff_parser.add_argument("--ground-truth", help="Path to ground-truth JSON (optional)")
     diff_parser.add_argument("--out", help="Write Markdown report here (default: stdout)")
     diff_parser.add_argument("--json", help="Also write a JSON report here")
+    diff_parser.add_argument("--no-color", action="store_true", help="Disable colored output")
     diff_parser.add_argument(
         "--lab",
         action="store_true",
@@ -160,6 +174,7 @@ def main(argv: list[str] | None = None) -> int:
     drift_parser.add_argument("--logs", help="Path to exported Windows/Entra log JSON (optional)")
     drift_parser.add_argument("--out", help="Write Markdown report here (default: stdout)")
     drift_parser.add_argument("--json", help="Also write a JSON report here")
+    drift_parser.add_argument("--no-color", action="store_true", help="Disable colored output")
     drift_parser.set_defaults(func=cmd_drift)
 
     import_parser = sub.add_parser(

@@ -1,6 +1,6 @@
 # PathProof Report
 
-Generated: 2026-11-21T22:20:19.416878+00:00
+Generated: 2026-11-21T22:25:35.056080+00:00
 Baseline snapshot: `golden`
 Remediated snapshot: `remediated`
 

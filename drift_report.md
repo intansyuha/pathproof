@@ -1,7 +1,7 @@
 # PathProof drift report
 
 - Golden snapshot: `golden`
-- Current snapshot: `current`
+- Current snapshot: `remediated`
 - Log entries loaded: 1
 
 ## Summary
@@ -26,4 +26,4 @@ None.
 
 ## Removed since golden snapshot (for review)
 
-None.
+- S-1-5-21-38848341-1673372901-754688594-1108 -[GenericAll]-> S-1-5-21-38848341-1673372901-754688594-1111
