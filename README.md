@@ -62,13 +62,30 @@ pathproof diff \
 ```
 
 ```
+    ____        __  __    ____                   ____
+   / __ \____ _/ /_/ /_  / __ \_________  ____  / __/
+  / /_/ / __ `/ __/ __ \/ /_/ / ___/ __ \/ __ \/ /_
+ / ____/ /_/ / /_/ / / / ____/ /  / /_/ / /_/ / __/
+/_/    \__,_/\__/_/ /_/_/   /_/   \____/\____/_/
+
+  Attack-Path Closure Validator   ·   v0.1
+  Zero Trust remediation checks for hybrid AD / Entra ID
+  by intansyuha
+  ───────────────────────────────────────────────────
+
+  [*] mode       diff  (remediation closure)
+  [*] baseline   golden
+  [*] remediated remediated
+  [*] scenarios  2
+
   [+] S4: AD ACL abuse to domain (DCSync)
         OPEN → CLOSED    ✓ matches ground truth
   [!] S2: helpdesk reset to cloud admin (hybrid)
         OPEN → OPEN      ✓ matches ground truth
-
-  Closure rate           50%  (of paths open in baseline)
-  Accuracy vs truth      100%
+  ───────────────────────────────────────────────────
+  [*] closure rate       50%  (of paths open in baseline)
+  [*] accuracy vs truth  100%
+  [+] all verdicts match ground truth
 ```
 
 `--lab` uses the real-lab scenarios (`pathproof/scenarios/lab.py`);
