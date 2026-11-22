@@ -39,16 +39,34 @@ def magenta(t: str) -> str: return _c("35", t)
 def cyan(t: str) -> str: return _c("36", t)
 
 
+# figlet "slant" — baked in so there's no runtime dependency
+_LOGO = r"""
+    ____        __  __    ____                   ____
+   / __ \____ _/ /_/ /_  / __ \_________  ____  / __/
+  / /_/ / __ `/ __/ __ \/ /_/ / ___/ __ \/ __ \/ /_
+ / ____/ /_/ / /_/ / / / ____/ /  / /_/ / /_/ / __/
+/_/    \__,_/\__/_/ /_/_/   /_/   \____/\____/_/
+"""
+
+
 def banner() -> str:
-    line = cyan("─" * 60)
-    title = bold(cyan("PathProof")) + dim(f"  v{__version__}")
-    return "\n".join([
-        line,
-        f"  {title}",
-        dim("  Attack-Path Closure Validator"),
-        dim("  Zero Trust remediation checks for hybrid AD / Entra ID"),
-        line,
-    ])
+    logo = "\n".join(cyan(bold(ln)) for ln in _LOGO.strip("\n").split("\n"))
+    tagline = dim("  Attack-Path Closure Validator") + dim(f"   ·   v{__version__}")
+    sub = dim("  Zero Trust remediation checks for hybrid AD / Entra ID")
+    rule = dim("  " + "─" * 51)
+    return "\n".join([logo, "", tagline, sub, dim("  by ") + cyan("intansyuha"), rule])
+
+
+def info(text: str) -> str:
+    return f"  {blue(bold('[*]'))} {text}"
+
+
+def ok(text: str) -> str:
+    return f"  {green(bold('[+]'))} {text}"
+
+
+def warn(text: str) -> str:
+    return f"  {red(bold('[!]'))} {text}"
 
 
 def _kv(key: str, value: str) -> str:
@@ -67,8 +85,10 @@ def _status(word: str) -> str:
 def render_diff(report) -> str:
     """Colored summary of a diff Report (see report.py)."""
     out = [banner(), ""]
-    out.append(_kv("Baseline", report.baseline_label))
-    out.append(_kv("Remediated", report.remediated_label))
+    out.append(info(f"mode       {bold('diff')}  (remediation closure)"))
+    out.append(info(f"baseline   {report.baseline_label}"))
+    out.append(info(f"remediated {report.remediated_label}"))
+    out.append(info(f"scenarios  {len(report.rows)}"))
     out.append("")
 
     for r in report.rows:
@@ -76,12 +96,11 @@ def render_diff(report) -> str:
         rem = _status(r.remediated_result.status.value)
         arrow = dim("→")
         if r.closed:
-            marker = green("[+]")
+            line = ok(bold(r.name))
         elif r.remediated_result.status.value.lower() == "open":
-            marker = red("[!]")
+            line = warn(bold(r.name))
         else:
-            marker = yellow("[*]")
-        line = f"  {marker} {bold(r.name)}"
+            line = f"  {yellow(bold('[*]'))} {bold(r.name)}"
         out.append(line)
         gt = ""
         if r.correctly_identified is True:
@@ -90,18 +109,20 @@ def render_diff(report) -> str:
             gt = red("✗ MISMATCH vs ground truth")
         out.append(f"        {base} {arrow} {rem}    {gt}".rstrip())
 
-    out.append("")
+    out.append(dim("  " + "─" * 51))
     closure = f"{report.closure_rate:.0%}"
-    out.append(_kv("Closure rate", bold(closure) + dim("  (of paths open in baseline)")))
+    out.append(info(f"closure rate       {bold(closure)}  {dim('(of paths open in baseline)')}"))
     if report.accuracy_vs_ground_truth is not None:
         acc = report.accuracy_vs_ground_truth
         acc_s = f"{acc:.0%}"
         acc_col = green if acc == 1.0 else (yellow if acc >= 0.5 else red)
-        out.append(_kv("Accuracy vs truth", acc_col(bold(acc_s))))
+        out.append(info(f"accuracy vs truth  {acc_col(bold(acc_s))}"))
 
     mism = [r for r in report.rows if r.correctly_identified is False]
-    verdict = red(bold("MISMATCH — check scenario/ground truth")) if mism else green(bold("all verdicts match ground truth"))
-    out.append(_kv("Result", verdict))
+    if mism:
+        out.append(warn(bold("MISMATCH — check scenario / ground truth")))
+    else:
+        out.append(ok(bold("all verdicts match ground truth")))
     out.append("")
     return "\n".join(out)
 
@@ -111,9 +132,10 @@ def render_drift(report) -> str:
     from .drift import DriftVerdict
 
     out = [banner(), ""]
-    out.append(_kv("Golden", report.golden_label))
-    out.append(_kv("Current", report.current_label))
-    out.append(_kv("Log entries", str(report.logs_loaded)))
+    out.append(info(f"mode     {bold('drift')}  (hijacked-account watch)"))
+    out.append(info(f"golden   {report.golden_label}"))
+    out.append(info(f"current  {report.current_label}"))
+    out.append(info(f"logs     {report.logs_loaded}"))
     out.append("")
 
     color_for = {
@@ -129,25 +151,25 @@ def render_drift(report) -> str:
     out.append("")
 
     if report.new_tier0_reach:
-        out.append(f"  {red(bold('NEW REACH TO TIER-0'))}")
+        out.append(warn(bold("NEW REACH TO TIER-0")))
         for r in report.new_tier0_reach:
-            out.append(f"    {red('↳')} {bold(r.principal_name)} {dim('→')} {bold(r.target_name)}")
+            out.append(f"        {red('↳')} {bold(r.principal_name)} {dim('→')} {bold(r.target_name)}")
         out.append("")
 
     for f in report.findings:
         if f.verdict == DriftVerdict.EXPECTED:
-            marker, col = green("[+]"), green
+            out.append(ok(f"{f.label}  {green(f.verdict.value)}"))
         else:
-            marker, col = red("[!]"), red
-        out.append(f"  {marker} {f.label}  {col(f.verdict.value)}")
+            out.append(warn(f"{f.label}  {red(f.verdict.value)}"))
         for e in f.evidence:
             out.append(f"        {dim('log:')} {dim(e.describe())}")
     if report.findings:
         out.append("")
 
+    out.append(dim("  " + "─" * 51))
     if report.suspicious:
-        out.append(_kv("Result", red(bold("SUSPICIOUS DRIFT — investigate"))))
+        out.append(warn(bold("SUSPICIOUS DRIFT — investigate")))
     else:
-        out.append(_kv("Result", green(bold("no unexplained drift"))))
+        out.append(ok(bold("no unexplained drift")))
     out.append("")
     return "\n".join(out)
