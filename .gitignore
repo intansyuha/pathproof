@@ -1,4 +1,37 @@
-.venv/
+# Python
 __pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+
+# Virtual environment
+.venv/
+venv/
+env/
+
+# Test / tooling caches
 .pytest_cache/
-*.pyc
+.mypy_cache/
+.ruff_cache/
+
+# Collector output (lab-specific, large)
+collections/
+*_bloodhound.zip
+
+# Generated graphs/reports at the repo root (keep sample_data/ tracked)
+/golden_graph.json
+/current_graph.json
+/remediated_graph.json
+/remediated_sim.json
+/azurehound_golden.json
+/*_report.md
+/drift_report.md
+/demo_report.md
+
+# Editor / OS
+.vscode/
+.idea/
+*.swp
+.DS_Store

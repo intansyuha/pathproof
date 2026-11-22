@@ -1,123 +1,136 @@
 # PathProof
 
-A prototype for **verifying remediation of hybrid Active Directory /
-Entra ID identity attack paths** — built for an FYP (Final Year
-Project) on hybrid identity attack-path validation.
+**Attack-path closure validator for hybrid Active Directory / Entra ID.**
 
-PathProof does **not** replace BloodHound. It treats a BloodHound
-CE-style graph export (nodes + edges, from SharpHound/AzureHound) as
-its input, and adds the layer BloodHound doesn't provide out of the
-box: **automated, repeatable confirmation that a specific attack path
-is closed after remediation, without breaking legitimate access.**
+PathProof answers a question BloodHound doesn't: *after you apply a
+remediation, did the attack path actually close — and can you prove
+it?* It reads the same collector output you already use
+(BloodHound CE / SharpHound + AzureHound), turns it into a graph, and
+checks specific attack paths **before vs after** a fix. It also watches
+a known-clean lab for **unexpected drift** that signals a hijacked
+account.
+
+Built for a Final Year Project on hybrid-identity attack-path
+validation and Zero Trust remediation verification.
 
 ```
-baseline graph snapshot  ─┐
-                           ├─> diff + per-path validation ─> report
-remediated graph snapshot ─┘        (closed / still open /
-                                      regression detected)
+baseline graph  ─┐
+                  ├─►  diff  ─►  per-path verdict (OPEN → CLOSED?) + accuracy vs ground truth
+remediated graph ─┘
+
+golden graph  ─┐
+                ├─►  drift ─►  new edges: EXPECTED / UNEXPLAINED / CORROBORATED + new reach to tier-0
+current graph ─┘
 ```
 
-## What's here
+## Install
+
+```bash
+git clone https://github.com/intansyuha/pathproof.git
+cd pathproof
+python -m venv .venv && source .venv/bin/activate
+pip install -e .            # installs the `pathproof` command
+pytest -q                   # 42 tests, runs on sample data, no lab needed
+```
+
+## Commands
+
+PathProof has three subcommands. Output is colored in a terminal and
+also written to Markdown/JSON with `--out` / `--json`.
+
+### `import` — collector output → PathProof graph
+Converts a BloodHound CE (`bloodhound-ce-python` / SharpHound) zip and
+an AzureHound JSON into one graph file.
+
+```bash
+pathproof import \
+  --bloodhound collections/golden/20261121_bloodhound.zip \
+  --azurehound collections/golden/azurehound.json \
+  --label golden --out golden_graph.json
+```
+
+### `diff` — did the remediation close the path?
+Compares a baseline and a remediated graph, scenario by scenario, and
+scores the verdicts against a ground-truth file.
+
+```bash
+pathproof diff \
+  --baseline golden_graph.json \
+  --remediated remediated_graph.json \
+  --ground-truth sample_data/lab_ground_truth.json \
+  --lab --out closure_report.md
+```
+
+```
+  [+] S4: AD ACL abuse to domain (DCSync)
+        OPEN → CLOSED    ✓ matches ground truth
+  [!] S2: helpdesk reset to cloud admin (hybrid)
+        OPEN → OPEN      ✓ matches ground truth
+
+  Closure rate           50%  (of paths open in baseline)
+  Accuracy vs truth      100%
+```
+
+`--lab` uses the real-lab scenarios (`pathproof/scenarios/lab.py`);
+without it, `diff` uses the bundled sample scenarios.
+
+### `drift` — did something change that nobody approved?
+Compares a trusted **golden** snapshot with the **current** one, checks
+each new edge against an approved-changes list, and looks for a
+matching Windows/Entra log entry.
+
+- **EXPECTED** — on the approved list
+- **UNEXPLAINED** — not approved → possible compromise
+- **CORROBORATED** — not approved *and* a matching log backs it up
+
+It also flags principals that newly reach a tier-0 target (Domain
+Admins, the domain, Global Administrator…). Exit code is `2` when
+anything is UNEXPLAINED/CORROBORATED, `0` when clean — so it works in a
+scheduled check.
+
+```bash
+pathproof drift \
+  --golden golden_graph.json --current current_graph.json \
+  --logs s5_logs.json --out drift_report.md
+```
+
+## Layout
 
 ```
 pathproof/
-├── pathproof/
-│   ├── models.py          # Graph, Node, Edge, Snapshot, ValidationResult
-│   ├── graph_loader.py    # load a BloodHound-CE-style JSON export
-│   ├── snapshot.py        # before/after diff + path-closure logic
-│   ├── scenarios/         # one module per attack scenario (see proposal §8)
-│   │   ├── base.py
-│   │   ├── entra_connect_sync.py
-│   │   ├── attribute_escalation.py
-│   │   ├── hard_soft_match.py
-│   │   └── ad_acl_abuse.py
-│   ├── drift.py           # golden vs current drift detection (hijacked account)
-│   ├── report.py          # metrics (precision/recall, closure rate, regression)
-│   └── cli.py             # `python -m pathproof.cli ...`
-├── tests/                 # pytest, runs entirely on sample_data — no lab needed
-├── sample_data/           # mock baseline/remediated graphs + ground truth
-└── requirements.txt
+├── bh_adapter.py      # BloodHound/AzureHound → PathProof graph (import)
+├── graph_loader.py    # load a graph JSON into a Snapshot
+├── snapshot.py        # diff + path-closure logic (networkx)
+├── scenarios/
+│   ├── base.py        # ScenarioValidator interface
+│   ├── lab.py         # real-lab scenarios (S4, S2) — keyed to real SIDs
+│   └── …              # bundled sample scenarios
+├── drift.py           # golden-vs-current drift detection
+├── report.py          # closure rate + accuracy vs ground truth
+├── pretty.py          # colored terminal output
+└── cli.py             # diff / drift / import
+tests/                 # pytest, runs entirely on sample_data
+sample_data/           # mock graphs + ground truth for demos and tests
 ```
 
 ## Status
 
-This is a **skeleton you build on during FYP1**, not a finished tool.
-The graph-loading, diffing, and reporting logic works today against
-mock JSON data (see `sample_data/` and `tests/`). The four scenario
-modules currently contain **stub validation logic** with clear
-`# TODO(lab)` markers — that's where you plug in the real,
-lab-specific checks (an LDAP query, a Graph API call, an attempted
-sign-in) once your hybrid lab (see `lab_setup_guide.md`) is built.
+Working today: `import`, `diff`, `drift`, scoring against ground truth,
+and the colored CLI — all demonstrated end-to-end on a real hybrid lab.
 
-## Quickstart
+Planned (FYP2): `live_validate` / `check_regression` — instead of only
+checking the graph, actually attempt the privileged action (sign in as
+the account, perform the reset) to confirm a path is *exploitable*, not
+just present, and that legitimate access still works after a fix. These
+are stubs today with `# TODO(lab)` markers.
 
-```bash
-cd pathproof
-pip install -r requirements.txt
-pytest                      # runs against sample_data, no lab required
+## Notes for the write-up
 
-python -m pathproof.cli diff \
-    --baseline sample_data/baseline_graph.json \
-    --remediated sample_data/remediated_graph.json \
-    --ground-truth sample_data/ground_truth.json \
-    --out report.md
-```
-
-## Drift mode: spotting a hijacked account
-
-`diff` asks "did the fix close the path?". `drift` asks "did something
-change that nobody approved?". It compares a trusted **golden**
-snapshot (lab known clean) with the **current** one, checks each new
-node/edge against `approved_changes.json`, and looks for a matching
-Windows/Entra log entry:
-
-- **EXPECTED**: on the approved list
-- **UNEXPLAINED**: not approved, so possible compromise
-- **CORROBORATED**: not approved, and a matching log backs it up
-
-It also lists principals that newly reach a tier-0 node (Domain
-Admins, the domain, Global Administrator, ...). Exit code is 2 when
-anything is UNEXPLAINED or CORROBORATED, 0 when clean.
-
-```bash
-python -m pathproof.cli drift \
-    --golden sample_data/hijacked_helpdesk/golden_graph.json \
-    --current sample_data/hijacked_helpdesk/current_graph.json \
-    --approved sample_data/hijacked_helpdesk/approved_changes.json \
-    --logs sample_data/hijacked_helpdesk/logs.json \
-    --out drift_report.md
-```
-
-`sample_data/hijacked_helpdesk/` is fake demo data (see its README).
-
-## Where real data comes in later
-
-Once your lab is built (see `lab_setup_guide.md`):
-
-1. Run SharpHound against `lab.local` and AzureHound against your
-   Entra ID tenant.
-2. Ingest both into BloodHound CE.
-3. Export the ingested graph as JSON (BloodHound CE supports a raw
-   data export; the shape your loader expects is documented in
-   `pathproof/graph_loader.py`) **before** applying a fix — that's
-   your baseline snapshot.
-4. Apply the fix, re-collect, re-export — that's your remediated
-   snapshot.
-5. Fill in each scenario's `# TODO(lab)` validation step with the
-   actual check (see the docstring in each scenario module for what
-   it should confirm).
-6. Run `pathproof diff` on the two snapshots to get your report.
-
-## Design notes for the write-up
-
-- **Graph representation**: `networkx.DiGraph`, matching what
-  BloodHound/Neo4j already use internally — no need to justify a
-  novel graph model in your proposal.
-- **Ground truth**: because you control the lab, `ground_truth.json`
-  records exactly which paths you planted. This is what makes
-  precision/recall calculable (see `pathproof/report.py`), rather than
-  estimated.
-- **Scenario separation**: each scenario is its own module implementing
-  the same `ScenarioValidator` interface (`pathproof/scenarios/base.py`),
-  so adding/removing a scenario (e.g. if Week 1–2 feasibility testing
-  rules one out) doesn't touch the core diff/report logic.
+- **Graph model**: `networkx.DiGraph`, the same shape BloodHound/Neo4j
+  use — no novel graph model to justify.
+- **Ground truth**: because the lab is controlled, `*_ground_truth.json`
+  records exactly which paths were planted, which is what makes
+  accuracy measurable rather than estimated.
+- **Scenario separation**: each scenario is one module implementing the
+  same `ScenarioValidator` interface, so adding or removing a scenario
+  never touches the core diff/report logic.
