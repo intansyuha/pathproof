@@ -8,5 +8,10 @@
     "exploitable_in_baseline": true,
     "closed_after_remediation": false,
     "notes": "S2: helpdesk01 -MemberOf-> Helpdesk-Team -ForceChangePassword-> farid(AD) -SyncedTo-> farid(cloud) -HasRole-> User Administrator. NOT remediated in tonight's run (only S4 was fixed), so it is expected to stay OPEN - this shows PathProof correctly tells a fixed path from an unfixed one. Change this to true once S2 is also remediated."
+  },
+  "lab-sync-account-dcsync": {
+    "exploitable_in_baseline": true,
+    "closed_after_remediation": true,
+    "notes": "Entra Connect sync account MSOL_adf5204e4ff7 -DCSync-> pathproof.lab. Auto-granted Get-Changes + Get-Changes-All. Remediation: remove the two replication ACEs from MSOL. Expected CLOSED in the remediated graph."
   }
 }

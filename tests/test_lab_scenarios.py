@@ -5,7 +5,7 @@ import json
 
 from pathproof.graph_loader import load_snapshot
 from pathproof.scenarios import LAB_SCENARIOS
-from pathproof.scenarios.lab import LabS4DcsyncScenario, LabS2HybridScenario
+from pathproof.scenarios.lab import LabS4DcsyncScenario, LabS2HybridScenario, LabSyncAcctDcsyncScenario
 
 DOMAIN = "S-1-5-21-38848341-1673372901-754688594"
 
@@ -49,5 +49,12 @@ def test_s2_path_found(tmp_path):
     assert s2.graph_check(_snap(tmp_path, "s2", edges)) is not None
 
 
-def test_lab_registry_has_two():
-    assert len(LAB_SCENARIOS) == 2
+def test_sync_account_open_then_closed(tmp_path):
+    sync = LabSyncAcctDcsyncScenario()
+    base = [(f"{DOMAIN}-1121", DOMAIN, "DCSync")]
+    assert sync.graph_check(_snap(tmp_path, "sync_base", base)) is not None
+    assert sync.graph_check(_snap(tmp_path, "sync_rem", S4_EDGES[1:])) is None
+
+
+def test_lab_registry_has_three():
+    assert len(LAB_SCENARIOS) == 3

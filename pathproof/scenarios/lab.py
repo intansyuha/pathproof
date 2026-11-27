@@ -74,4 +74,33 @@ class LabS2HybridScenario(ScenarioValidator):
         return super().live_validate(snapshot)
 
 
-LAB_SCENARIOS = [LabS4DcsyncScenario(), LabS2HybridScenario()]
+
+class LabSyncAcctDcsyncScenario(ScenarioValidator):
+    """Sync-account compromise - the Entra Connect MSOL account DCSyncs the domain.
+
+    MSOL_adf5204e4ff7 --DCSync--> pathproof.lab
+    The Entra Connect sync account is auto-granted Get-Changes and
+    Get-Changes-All (DCSync) on the domain, so if it is compromised the
+    whole domain can be replicated. Remediation under test: remove the
+    two replication ACEs from the MSOL account (dsacls ... /R MSOL).
+    """
+
+    scenario_id = "lab-sync-account-dcsync"
+    name = "Sync-account compromise to domain (DCSync)"
+    attack_techniques = ["T1003.006", "T1078.004"]
+
+    SOURCE = f"{DOMAIN}-1121"  # MSOL_adf5204e4ff7 (Entra Connect sync account)
+    TARGET = DOMAIN            # pathproof.lab domain
+    EDGE_TYPES = {"DCSync", "GetChanges", "GetChangesAll"}
+
+    def graph_check(self, snapshot: Snapshot) -> list[str] | None:
+        return path_exists(snapshot, self.SOURCE, self.TARGET, edge_types=self.EDGE_TYPES)
+
+    def live_validate(self, snapshot: Snapshot) -> tuple[bool, str]:
+        # TODO(lab): dump the Entra Connect sync credentials (e.g. with
+        # AADInternals Get-AADIntSyncCredentials) and DCSync as the MSOL
+        # account to confirm the path is really exploitable.
+        return super().live_validate(snapshot)
+
+
+LAB_SCENARIOS = [LabS4DcsyncScenario(), LabS2HybridScenario(), LabSyncAcctDcsyncScenario()]
