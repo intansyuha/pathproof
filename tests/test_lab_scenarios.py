@@ -56,5 +56,5 @@ def test_sync_account_open_then_closed(tmp_path):
     assert sync.graph_check(_snap(tmp_path, "sync_rem", S4_EDGES[1:])) is None
 
 
-def test_lab_registry_has_three():
-    assert len(LAB_SCENARIOS) == 3
+def test_lab_registry_has_four():
+    assert len(LAB_SCENARIOS) == 4

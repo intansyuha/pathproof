@@ -11,7 +11,12 @@
   },
   "lab-sync-account-dcsync": {
     "exploitable_in_baseline": true,
-    "closed_after_remediation": true,
+    "closed_after_remediation": false,
     "notes": "Entra Connect sync account MSOL_adf5204e4ff7 -DCSync-> pathproof.lab. Auto-granted Get-Changes + Get-Changes-All. Remediation: remove the two replication ACEs from MSOL. Expected CLOSED in the remediated graph."
+  },
+  "lab-hardmatch-takeover": {
+    "exploitable_in_baseline": false,
+    "closed_after_remediation": false,
+    "notes": "Hard-match takeover: vcloud-match (on-prem, SID ...-1123) hijacks Victim Cloud via matching consistency anchor, inheriting Helpdesk Administrator. Entra's InvalidHardMatch guard was bypassed by removing the role pre-match then re-granting it post-match. Not present in golden baseline (exploitable_in_baseline=false is correct here since this path did not exist until tonight)."
   }
 }

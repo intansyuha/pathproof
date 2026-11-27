@@ -102,5 +102,38 @@ class LabSyncAcctDcsyncScenario(ScenarioValidator):
         # account to confirm the path is really exploitable.
         return super().live_validate(snapshot)
 
+class LabHardMatchTakeoverScenario(ScenarioValidator):
+    """Hard-match account takeover: on-prem account hijacks a cloud identity.
 
-LAB_SCENARIOS = [LabS4DcsyncScenario(), LabS2HybridScenario(), LabSyncAcctDcsyncScenario()]
+    vcloud-match (AD, attacker-controlled) --SyncedTo (hard-match)-->
+    Victim Cloud --HasRole--> Helpdesk Administrator
+    An attacker-created on-prem account is stamped with the cloud
+    target's consistency anchor (objectGUID/ImmutableId), forcing Entra
+    Connect to merge the two identities on next sync - handing the
+    attacker the cloud account's existing role. Entra blocks this while
+    the cloud account holds an active role (InvalidHardMatch); the
+    demonstrated bypass is: remove the role, let the hard-match land,
+    then re-grant the role to the now-hijacked identity.
+    Remediation under test: revoke Helpdesk Administrator from the
+    hijacked account (or re-protect the cloud object / clear the
+    on-prem ImmutableId so hard-match no longer applies).
+    """
+
+    scenario_id = "lab-hardmatch-takeover"
+    name = "Hard-match account takeover (on-prem to cloud)"
+    attack_techniques = ["T1078.004", "T1556.007"]
+
+    SOURCE = f"{DOMAIN}-1123"  # vcloud-match (on-prem, attacker-controlled)
+    TARGET = "729827E3-9C14-49F7-BB1B-9608F156BBB8"  # Helpdesk Administrator role
+    EDGE_TYPES = {"SyncedTo", "HasRole"}
+
+    def graph_check(self, snapshot: Snapshot) -> list[str] | None:
+        return path_exists(snapshot, self.SOURCE, self.TARGET, edge_types=self.EDGE_TYPES)
+
+    def live_validate(self, snapshot: Snapshot) -> tuple[bool, str]:
+        # TODO(lab): as vcloud-match, authenticate against the hijacked
+        # Victim Cloud identity and confirm Helpdesk Administrator
+        # actions (e.g. reset a non-admin user's password) succeed.
+        return super().live_validate(snapshot)
+
+LAB_SCENARIOS = [LabS4DcsyncScenario(), LabS2HybridScenario(), LabSyncAcctDcsyncScenario(), LabHardMatchTakeoverScenario()]
