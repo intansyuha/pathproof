@@ -35,3 +35,7 @@ collections/
 .idea/
 *.swp
 .DS_Store
+
+# Real-lab graphs at the repo root (never commit)
+/*_graph.json
+/*_graph_*.json
